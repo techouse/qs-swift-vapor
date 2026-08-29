@@ -78,7 +78,8 @@ final class RequestQsQueryTests: XCTestCase {
 
   func testRequestPathDoesNotAffectParsing() throws {
     let request = makeRequest(
-      path: "/api/products/search?filter%5Bname%5D=Vapor&tag=swift&tag=server")
+      path: "/api/products/search?filter%5Bname%5D=Vapor&tag=swift&tag=server"
+    )
 
     XCTAssertQsEqual(
       try request.parseQsQuery(),
