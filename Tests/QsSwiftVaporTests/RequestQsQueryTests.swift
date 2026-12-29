@@ -87,6 +87,17 @@ final class RequestQsQueryTests: XCTestCase {
     )
   }
 
+  func testQsSwift2DecodeParity() throws {
+    XCTAssertQsEqual(
+      try parse("a.%5Bb%5D=x", options: .init(allowDots: true)),
+      ["a.": ["b": "x"]]
+    )
+    XCTAssertQsEqual(
+      try parse("a%5B%5D=x&a=y&a%5B%5D=z"),
+      ["a": ["x", "y", "z"]]
+    )
+  }
+
   private func assertMatchesDirectDecode(
     _ query: String,
     options: DecodeOptions = .init(),

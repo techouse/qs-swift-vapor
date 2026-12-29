@@ -20,13 +20,13 @@ typed query container when you need qs-compatible nested query-string behavior.
 Add the package to your SwiftPM dependencies:
 
 ```swift
-.package(url: "https://github.com/techouse/QsSwiftVapor.git", from: "1.0.0")
+.package(url: "https://github.com/techouse/qs-swift-vapor.git", from: "2.0.0")
 ```
 
 Then add the product to your Vapor target:
 
 ```swift
-.product(name: "QsSwiftVapor", package: "QsSwiftVapor")
+.product(name: "QsSwiftVapor", package: "qs-swift-vapor")
 ```
 
 ## Usage
