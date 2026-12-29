@@ -14,7 +14,7 @@ let package = Package(
     )
   ],
   dependencies: [
-    .package(url: "https://github.com/techouse/qs-swift.git", from: "1.4.0"),
+    .package(url: "https://github.com/techouse/qs-swift.git", from: "2.0.0"),
     .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.4.6"),
     .package(url: "https://github.com/vapor/vapor.git", from: "4.121.2"),
   ],

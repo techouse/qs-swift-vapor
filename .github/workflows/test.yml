@@ -15,15 +15,16 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  XCODE_VERSION: '26.4'
-  SWIFT_VERSION: '6.3'
+  XCODE_VERSION: '27.0'
+  SWIFT_VERSION: '6.4'
+  SWIFTLINT_VERSION: '0.65.1'
 
 jobs:
   analyze:
     permissions:
       contents: read
     name: SwiftLint
-    runs-on: macos-26
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout
@@ -31,21 +32,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Select Xcode ${{ env.XCODE_VERSION }}
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: ${{ env.XCODE_VERSION }}
-
-      - name: Show Xcode & Swift versions
-        run: |
-          xcodebuild -version
-          swift --version
-
       - name: Install SwiftLint
         run: |
           set -euo pipefail
-          brew update
-          brew install swiftlint
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl --retry 3 -fsSL \
+            "https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/swiftlint_linux_amd64.zip" \
+            -o "$tmp/swiftlint.zip"
+          unzip -q "$tmp/swiftlint.zip" swiftlint-static -d "$tmp"
+          sudo install -m 0755 "$tmp/swiftlint-static" /usr/local/bin/swiftlint
           swiftlint version
 
       - name: Run SwiftLint
@@ -77,6 +73,9 @@ jobs:
           - runner: macos-26
             xcode: '26.4'
             swift: '6.3'
+          - runner: xcode-27
+            xcode: '27.0'
+            swift: '6.4'
 
     env:
       XCODE_VERSION: ${{ matrix.xcode }}
@@ -128,7 +127,8 @@ jobs:
     permissions:
       contents: read
     name: ${{ format('Swift tests (Ubuntu, Swift {0})', matrix.swift) }}
-    runs-on: ubuntu-latest
+    # swift.org publishes Ubuntu 26.04 toolchains (today's ubuntu-latest) only from Swift 6.4.
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     needs: analyze
 
@@ -137,8 +137,15 @@ jobs:
       matrix:
         include:
           - swift: '6.0'
+            runner: ubuntu-24.04
           - swift: '6.1'
+            runner: ubuntu-24.04
           - swift: '6.2'
+            runner: ubuntu-24.04
+          - swift: '6.3'
+            runner: ubuntu-24.04
+          - swift: '6.4'
+            runner: ubuntu-latest
 
     env:
       SWIFT_VERSION: ${{ matrix.swift }}
@@ -150,7 +157,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Swift ${{ env.SWIFT_VERSION }}
-        uses: swift-actions/setup-swift@v2
+        uses: techouse/setup-swift@6a9b89d944675da1cc0f84b8b5c9a371b8af2d26 # chore/updates
         with:
           swift-version: ${{ env.SWIFT_VERSION }}
 
